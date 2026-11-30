@@ -30,6 +30,7 @@ if not ".." in sys.path:
 from vfr.lut import *
 import Arena
 import ObjSelectDlg
+import CMapBarDisp
 
 
 #----------------------------------------------------------------
@@ -168,6 +169,7 @@ class CMapCanvas(glcanvas.GLCanvas):
         self.Bind(wx.EVT_ERASE_BACKGROUND, self.OnEraseBackground)
         self.Bind(wx.EVT_MOUSE_EVENTS, self.OnMouse)
 
+        return
 
     def setLut(self, lut):
         """ Lutの設定.
@@ -345,6 +347,9 @@ class CMapDlg(wx.Dialog):
 
         importBtn = wx.Button(self, -1, 'Import')
         exportBtn = wx.Button(self, -1, 'Export')
+        self.showCMapBarChk = wx.CheckBox(self, -1, 'Display')
+        displayChk = self.showCMapBarChk
+        layoutBtn = wx.Button(self, -1, 'Layout')
         rampBtn = wx.Button(self, -1, 'Ramp')
         invertBtn = wx.Button(self, -1, 'Invert')
         copyBtn = wx.Button(self, -1, 'Copy')
@@ -356,6 +361,8 @@ class CMapDlg(wx.Dialog):
         channelRadio.Bind(wx.EVT_RADIOBOX, self.OnChannelRadio)
         importBtn.Bind(wx.EVT_BUTTON, self.OnImportBtn)
         exportBtn.Bind(wx.EVT_BUTTON, self.OnExportBtn)
+        displayChk.Bind(wx.EVT_CHECKBOX, self.OnDisplayChk)
+        layoutBtn.Bind(wx.EVT_BUTTON, self.OnLayoutBtn)
         rampBtn.Bind(wx.EVT_BUTTON, self.OnRampBtn)
         invertBtn.Bind(wx.EVT_BUTTON, self.OnInvertBtn)
         copyBtn.Bind(wx.EVT_BUTTON, self.OnCopyBtn)
@@ -378,6 +385,8 @@ class CMapDlg(wx.Dialog):
         hsizer.Add(vsizer2, 0, wx.ALL, 0)
         vsizer2.Add(importBtn, 0, wx.EXPAND|wx.ALL, 3)
         vsizer2.Add(exportBtn, 0, wx.EXPAND|wx.ALL, 3)
+        vsizer2.Add(displayChk, 0, wx.EXPAND|wx.ALL, 3)
+        vsizer2.Add(layoutBtn, 0, wx.EXPAND|wx.ALL, 3)
         vsizer.Add(hsizer, 0, wx.EXPAND|wx.ALL, 0)
         
         hsizer = wx.BoxSizer(wx.HORIZONTAL)
@@ -406,8 +415,14 @@ class CMapDlg(wx.Dialog):
         topsizer.SetSizeHints(self)
         topsizer.Fit(self)
 
+        self.update()
         return
 
+    def update(self):
+        if not self.ref: return
+        is_show = self.ref.isShowColorBar()
+        self.showCMapBarChk.SetValue(is_show)
+        return
 
     def initLut(self, lut):
         """ Lutのバックアップと設定.
@@ -415,7 +430,7 @@ class CMapDlg(wx.Dialog):
         """
         self.lut_back.setTo(lut)
         self.setLut(lut)
-
+        return
 
     def setLut(self, lut, updRef=False):
         """ Lutの設定.
@@ -433,7 +448,6 @@ class CMapDlg(wx.Dialog):
             self.updateRef()
         return
 
-
     def updateRef(self):
         """ 参照Lutの更新.
           戻り値 -> bool. 失敗ならFalseを返す.
@@ -442,7 +456,6 @@ class CMapDlg(wx.Dialog):
         self.ref.update(lut=self.lut)
         self.ref.chkNotice()
         return
-
 
     def OnChannelRadio(self, event):
         obj = event.GetEventObject()
@@ -510,6 +523,19 @@ class CMapDlg(wx.Dialog):
             msg = 'Export colormap: can\'t open lut file: ' + outPath
             wx.MessageBox(msg)
 
+        return
+
+    def OnDisplayChk(self, event):
+        if not self.ref:
+            return
+        is_checked = event.IsChecked()
+        self.ref.showColorBar(is_checked)
+        self.update()
+        return
+
+    def OnLayoutBtn(self, event):
+        layoutDlg = CMapBarDisp.CMapBarLayoutDlg(self, self.ref)
+        layoutDlg.ShowModal()
         return
 
     def OnRampBtn(self, event):

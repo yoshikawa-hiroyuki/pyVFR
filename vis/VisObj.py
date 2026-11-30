@@ -33,6 +33,7 @@ class VisObj(gfxGroup.GfxGroup, xform.XForm):
         self.paramsPnl = None
 
         self.cmapBarDisp = None
+        self.cmapBarShow = False
         
         self.focused = False
         self.setPickMode(gfxNode.PT_OBJECT|gfxNode.PT_BBOX)
@@ -188,13 +189,18 @@ class VisObj(gfxGroup.GfxGroup, xform.XForm):
             if camera._front.getNodeById(pcbID):
                 return
             camera.addToFront(pcb)
+            self.cmapBarShow = True
         else:
+            self.cmapBarShow = False
             if camera._front.getNodeById(pcbID):
                 camera.remFromFront(pcb)
             else:
                 return
         self.chkNotice()
         return
+
+    def isShowColorBar(self):
+        return self.cmapBarShow
     
     #---------- focus
     def setFocus(self, mode):

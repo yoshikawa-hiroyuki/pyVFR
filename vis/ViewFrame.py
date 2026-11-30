@@ -551,6 +551,8 @@ class ViewFrame(wx.Frame):
             self.pObjPropDlg = ObjPropDlg.ObjPropDlg(self, obj)
 
         self.pObjPropDlg.Show()
+        self.pObjPropDlg.Raise()
+        self.pObjPropDlg.SetFocus()
         return
 
     def OnMenuHelp_About(self, event):

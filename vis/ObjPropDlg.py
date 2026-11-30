@@ -131,6 +131,10 @@ class ObjPropDlg(wx.Dialog):
         self.cmapBar.setLut(self._visObj.lut)
         self.cmapBar.Refresh(False)
 
+        # cmapBarDisp
+        if self._visObj.cmapBarDisp:
+            self._visObj.cmapBarDisp.setLut(self._visObj.lut)
+
         # show, lihtting
         self.showChk.SetValue(self._visObj.show)
         self.lightingChk.SetValue(self._visObj.lighting)

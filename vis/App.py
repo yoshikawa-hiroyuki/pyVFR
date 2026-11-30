@@ -62,6 +62,8 @@ class VsnApp(wx.App):
         # Arena
         self._arena = self._viewFrame.gfxView.getArena()
 
+        self._viewFrame.Raise()
+        self._viewFrame.SetFocus()
         return True
 
     def OnCloseApp(self, event):
@@ -116,6 +118,12 @@ class VsnApp(wx.App):
         if not self._viewFrame is None and not self._viewFrame.gfxView is None:
             return self._viewFrame.gfxView.camera
         return None
+
+    def refreshAll(self):
+        for win in wx.GetTopLevelWindows():
+            win.Refresh()
+            win.Update()
+        return
 
     @staticmethod
     def console_procedure():
