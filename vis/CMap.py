@@ -354,7 +354,7 @@ class CMapDlg(wx.Dialog):
         invertBtn = wx.Button(self, -1, 'Invert')
         copyBtn = wx.Button(self, -1, 'Copy')
         resetBtn = wx.Button(self, -1, 'Reset')
-        setMatplotRGBBtn = wx.Button(self, -1, 'Set Matplotlib RGB')
+        loadMatplotRGBBtn = wx.Button(self, -1, 'Load Matplotlib RGB')
         cancelBtn = wx.Button(self, -1, 'Cancel')
         closeBtn = wx.Button(self, -1, 'OK')
 
@@ -368,7 +368,7 @@ class CMapDlg(wx.Dialog):
         invertBtn.Bind(wx.EVT_BUTTON, self.OnInvertBtn)
         copyBtn.Bind(wx.EVT_BUTTON, self.OnCopyBtn)
         resetBtn.Bind(wx.EVT_BUTTON, self.OnResetBtn)
-        setMatplotRGBBtn.Bind(wx.EVT_BUTTON, self.OnSetMatplotRGBBtn)
+        loadMatplotRGBBtn.Bind(wx.EVT_BUTTON, self.OnLoadMatplotRGBBtn)
         cancelBtn.Bind(wx.EVT_BUTTON, self.OnCancelBtn)
         closeBtn.Bind(wx.EVT_BUTTON, self.OnCloseBtn)
 
@@ -402,7 +402,7 @@ class CMapDlg(wx.Dialog):
         vsizer.Add(hsizer, 0, wx.EXPAND|wx.ALL, 0)
 
         hsizer = wx.BoxSizer(wx.HORIZONTAL)
-        hsizer.Add(setMatplotRGBBtn, 1, wx.EXPAND|wx.ALL, 3)
+        hsizer.Add(loadMatplotRGBBtn, 1, wx.EXPAND|wx.ALL, 3)
         vsizer.Add(hsizer, 0, wx.EXPAND|wx.ALL, 0)
         
         staticln = wx.StaticLine(self, -1, size=(5, 5))
@@ -605,22 +605,24 @@ class CMapDlg(wx.Dialog):
         self.setLut(lut0, True)
         return
 
-    def OnSetMatplotRGBBtn(self, event):
-        """ SetMatplotRGBボタンのイベント.
+    def OnLoadMatplotRGBBtn(self, event):
+        """ LoadMatplotRGBボタンのイベント.
          event - wx.CommandEvent.
         """
         if not self.glCanvas: return
 
-        cmap_list = ["cividis", "magma", "viridis", "inferno", "plasma"]
+        cmap_list = ["(select a cmap)",
+                     "cividis", "magma", "viridis", "inferno", "plasma"]
         dlg = wx.SingleChoiceDialog(self, "select a Matplot cmap",
                                     "Matplot cmap", cmap_list)
         if dlg.ShowModal() != wx.ID_OK: return
+        if dlg.GetSelection() == 0: return
         cmap_name = dlg.GetStringSelection()
 
         # load the selected cmap
         lut0 = Lut()
         if not lut0.setToMatplotCmap(cmap_name):
-            msg = 'SetMatplotRGB: can\'t load matplot lut file: ' + cmap_name
+            msg = 'LoadMatplotRGB: can\'t load matplot lut file: ' + cmap_name
             wx.MessageBox(msg)
             return
         lut0.normalize()
