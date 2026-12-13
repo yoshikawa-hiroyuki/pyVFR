@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 #
 """CMapBarDisp implementation
-  CMapBarDispクラス, Front表示のCMapBarクラスを提供します.
+  CMapBarDispクラス, 表示設定ダイアログのCMapBarLayoutDlgクラスを提供します.
 """
 import wx
 import sys
@@ -19,6 +19,7 @@ import FrontObj
 
 class CMapBarDisp(FrontObj.FrontObj):
     """ CMapBarDispクラス
+    ViewFrameにカラーバーをFront表示するクラスです.
     """
     (CBD_VERTICAL, CBD_HORIZONTAL) = range(2)
     CBD_TITLE_SIZE = 0.08
@@ -203,7 +204,7 @@ class CMapBarDisp(FrontObj.FrontObj):
 
 class CMapBarLayoutDlg(wx.Dialog):
     """ Color map barレイアウトダイアログクラス
-     color map barのレイアウトUIを提供します.
+    CMapBarDisp用のレイアウトUIを提供します.
     """
 
     def __init__(self, parent, ref=None, ID=-1, title="CMapBar Layout"):

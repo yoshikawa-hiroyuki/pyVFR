@@ -6,6 +6,7 @@ vfr scene-graph library
 Copyright(c) YoH, 2026, All Right Reserved.
 
 """
+import os, sys
 
 #----------------------------------------------------------------------
 def hsv2rgb(hsv):
@@ -74,7 +75,7 @@ class Lut(object):
         self.maxVal = 1.0
         self.entry = N.zeros((LUT_MAX_ENTRY, 4), dtype=float)
         self.isStdLut = False
-        self.setDefault()
+        self.reset()
 
     def alcEntry(self, numEntry):
         """
@@ -99,9 +100,9 @@ class Lut(object):
         self.entry = lut.entry.copy()
         self.isStdLut = lut.isStdLut
         
-    def setDefault(self):
+    def reset(self):
         """
-        デフォルトカラーテーブルに設定する
+        デフォルトのカラーテーブルにリセットする
         """
         x = 0.666667 / (self.numEntry-1)
         y = 1.0 / (self.numEntry-1)
@@ -168,7 +169,7 @@ class Lut(object):
             ofd.write(fstr)
         return True
 
-    def importStream(self, ifd):
+    def importStream(self, ifd, withRange=True, withAlpha=True):
         """ 文字列ストリームからの入力.
           戻り値 -> boolean.
           ifd - stream
@@ -178,8 +179,9 @@ class Lut(object):
         line = ifd.readline()
         data = line.strip().split()
         if len(data) < 2: return False
-        self.minVal = float(data[0])
-        self.maxVal = float(data[1])
+        if withRange:
+            self.minVal = float(data[0])
+            self.maxVal = float(data[1])
 
         if not self.alcEntry(LUT_MAX_ENTRY):
             return False
@@ -197,7 +199,8 @@ class Lut(object):
             self.entry[numLines, 0] = CLAMP(0.0, 1.0, r)
             self.entry[numLines, 1] = CLAMP(0.0, 1.0, g)
             self.entry[numLines, 2] = CLAMP(0.0, 1.0, b)
-            self.entry[numLines, 3] = CLAMP(0.0, 1.0, a)
+            if withAlpha:
+                self.entry[numLines, 3] = CLAMP(0.0, 1.0, a)
             numLines += 1
             if numLines == LUT_MAX_ENTRY:
                 break
@@ -206,3 +209,18 @@ class Lut(object):
         self.numEntry = numLines
         if self.numEntry < 1: return False
         return True
+
+    def setToMatplotCmap(self, cmap_name):
+        cur_dir = os.path.dirname(os.path.abspath(__file__))
+        cmap_dir = os.path.join(cur_dir, 'cmap')
+        cmap_path = os.path.join(cmap_dir, cmap_name+'.lut')
+        try:
+            ifd = open(cmap_path, 'r')
+        except:
+            return False
+        if not self.importStream(ifd, False, False):
+            ifd.close()
+            return False
+        ifd.close()
+        return True
+    

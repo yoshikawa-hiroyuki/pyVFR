@@ -354,6 +354,7 @@ class CMapDlg(wx.Dialog):
         invertBtn = wx.Button(self, -1, 'Invert')
         copyBtn = wx.Button(self, -1, 'Copy')
         resetBtn = wx.Button(self, -1, 'Reset')
+        setMatplotRGBBtn = wx.Button(self, -1, 'Set Matplotlib RGB')
         cancelBtn = wx.Button(self, -1, 'Cancel')
         closeBtn = wx.Button(self, -1, 'OK')
 
@@ -367,6 +368,7 @@ class CMapDlg(wx.Dialog):
         invertBtn.Bind(wx.EVT_BUTTON, self.OnInvertBtn)
         copyBtn.Bind(wx.EVT_BUTTON, self.OnCopyBtn)
         resetBtn.Bind(wx.EVT_BUTTON, self.OnResetBtn)
+        setMatplotRGBBtn.Bind(wx.EVT_BUTTON, self.OnSetMatplotRGBBtn)
         cancelBtn.Bind(wx.EVT_BUTTON, self.OnCancelBtn)
         closeBtn.Bind(wx.EVT_BUTTON, self.OnCloseBtn)
 
@@ -397,6 +399,10 @@ class CMapDlg(wx.Dialog):
         hsizer = wx.BoxSizer(wx.HORIZONTAL)
         hsizer.Add(copyBtn, 1, wx.EXPAND|wx.ALL, 3)
         hsizer.Add(resetBtn, 1, wx.EXPAND|wx.ALL, 3)
+        vsizer.Add(hsizer, 0, wx.EXPAND|wx.ALL, 0)
+
+        hsizer = wx.BoxSizer(wx.HORIZONTAL)
+        hsizer.Add(setMatplotRGBBtn, 1, wx.EXPAND|wx.ALL, 3)
         vsizer.Add(hsizer, 0, wx.EXPAND|wx.ALL, 0)
         
         staticln = wx.StaticLine(self, -1, size=(5, 5))
@@ -479,7 +485,7 @@ class CMapDlg(wx.Dialog):
 
         # load lut
         try:
-            xlut = lut.Lut()
+            xlut = Lut()
             with open(inPath, 'r') as ifd:
                 if not xlut.importStream(ifd):
                     msg = 'Import colormap: can\'t load lut file: ' + inPath
@@ -597,6 +603,35 @@ class CMapDlg(wx.Dialog):
         if not self.glCanvas: return
         lut0 = Lut()
         self.setLut(lut0, True)
+        return
+
+    def OnSetMatplotRGBBtn(self, event):
+        """ SetMatplotRGBボタンのイベント.
+         event - wx.CommandEvent.
+        """
+        if not self.glCanvas: return
+
+        cmap_list = ["cividis", "magma", "viridis", "inferno", "plasma"]
+        dlg = wx.SingleChoiceDialog(self, "select a Matplot cmap",
+                                    "Matplot cmap", cmap_list)
+        if dlg.ShowModal() != wx.ID_OK: return
+        cmap_name = dlg.GetStringSelection()
+
+        # load the selected cmap
+        lut0 = Lut()
+        if not lut0.setToMatplotCmap(cmap_name):
+            msg = 'SetMatplotRGB: can\'t load matplot lut file: ' + cmap_name
+            wx.MessageBox(msg)
+            return
+        lut0.normalize()
+
+        # copy RGB channels from the loaded cmap
+        lut1 = Lut()
+        lut1.setTo(self.lut)
+        for i in range(LUT_MAX_ENTRY):
+            lut1.entry[i][0:3] = lut0.entry[i][0:3]
+            continue
+        self.setLut(lut1, True)
         return
 
     def OnCancelBtn(self, event):
